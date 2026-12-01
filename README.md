@@ -9,6 +9,12 @@ WhaleSpine is the research archive for a DFlash2 correctness fix in [RustingStra
 | Replay turn 2 | 86.9 / 79.2 s | 103.7 / 98.5 s |
 | Replay turn 6 | 86.4 / 87.6 s | 101.4 / 100.2 s |
 
+To reproduce this table from the archived requests, run the following from the repo root. It needs Python 3 only: no GPU, weights, or server. Missing, duplicate, or failed requests produce an error rather than a partial comparison.
+
+```sh
+python replay/report.py bench/dflash_warm_cells.jsonl
+```
+
 [Per-request records](bench/dflash_warm_cells.jsonl) · [Test setup, synthetic benchmarks, Windows build notes and reproduction steps](docs/findings.md)
 
 ### What the fix changed
