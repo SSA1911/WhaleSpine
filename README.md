@@ -15,6 +15,8 @@ To reproduce this table from the archived requests, run the following from the r
 python replay/report.py bench/dflash_warm_cells.jsonl
 ```
 
+For a new measurement against your own server, see [Run a local replay](replay/README.md).
+
 [Per-request records](bench/dflash_warm_cells.jsonl) · [Test setup, synthetic benchmarks, Windows build notes and reproduction steps](docs/findings.md)
 
 ### What the fix changed

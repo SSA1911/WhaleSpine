@@ -1,0 +1,16 @@
+[
+  {
+    "turn": "turn1",
+    "text": "Read this small project excerpt for the next question.\n\n# cache_config.py\ndef cache_limit(config):\n    return config[\"resident_slots\"]\n\ndef queue_limit(config):\n    return config[\"pending_jobs\"]\n",
+    "max_tokens": 1,
+    "expected": null,
+    "seed": true
+  },
+  {
+    "turn": "turn2",
+    "text": "Which configuration key does cache_limit read? Reply with the exact key only, without quotes, formatting or explanation.",
+    "max_tokens": 512,
+    "expected": "resident_slots",
+    "seed": false
+  }
+]
