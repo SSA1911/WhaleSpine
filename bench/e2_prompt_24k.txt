@@ -1,4 +1,4 @@
-// ==== /z/ai-models/rs-v131wt/src/backend.rs
+// ==== <repo>/src/backend.rs
 //! Backend seam: device memory as `Buf` (an address plus whatever keeps the memory alive) and the kernel ops the
 //! model runs. Every op takes device addresses, so model code never sees backend types. `cuda` and `vulkan` implement it.
 
@@ -577,7 +577,7 @@ mod tests {
         assert_eq!(device_order::<char>(&[Some('A')], &[]), [None]);
     }
 }
-// ==== /z/ai-models/rs-v131wt/src/chat.rs
+// ==== <repo>/src/chat.rs
 //! Chat templates. Renders OpenAI-style messages and tools as llama.cpp's Jinja engine renders the model's
 //! `tokenizer.chat_template`, and parses tool calls out of a reply. Two template families are covered, picked by
 //! markers in the template text: Qwen3.6 (`<function=..>` XML calls) and Qwen3 2507 / Qwen3-Next (JSON calls).

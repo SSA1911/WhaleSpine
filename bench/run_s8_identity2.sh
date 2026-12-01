@@ -1,10 +1,10 @@
 #!/bin/bash
-cd /z/ai-models/rs-v131wt
-B=./target/x86_64-pc-windows-msvc/release/rustingstrata.exe
-M="Z:/ai-models/gguf/qwen3.8-flash-next-gsq-rco/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf"
-D="Z:/ai-models/mtp-heads/dflash2-st/model-dflash-q8_0.gguf"
-MT="Z:/ai-models/mtp-heads/mtp-Qwen3.8-Flash-Next-Q8_0.gguf"
-gen(){ name=$1; shift; echo "=== $name START $(date +%H:%M:%S)"; $B generate --gpu --backend cuda --model "$M" --kv q8 --chunk 4096 --ctx 131072 -n 128 --prompt - "$@" < diverse_prompt.txt > "$name.txt" 2> "$name.log"; echo "=== $name EXIT=$? $(date +%H:%M:%S)"; }
+cd "$(dirname "$0")/.." || exit 1
+B=${STRATA_BIN:-./target/x86_64-pc-windows-msvc/release/rustingstrata.exe}
+M=${MODEL:-${STRATA_MODEL:?set MODEL or STRATA_MODEL to the base GGUF}}
+D=${DRAFT:?set DRAFT to the DFlash2 GGUF}
+MT=${MTP_MODEL:?set MTP_MODEL to the MTP GGUF}
+gen(){ name=$1; shift; echo "=== $name START $(date +%H:%M:%S)"; "$B" generate --gpu --backend cuda --model "$M" --kv q8 --chunk 4096 --ctx 131072 -n 128 --prompt - "$@" < "${PROMPT_FILE:-diverse_prompt.txt}" > "$name.txt" 2> "$name.log"; echo "=== $name EXIT=$? $(date +%H:%M:%S)"; }
 gen dv_nodraft
 gen dv_dflash --draft-model "$D"
 gen dv_mtp --mtp 4 --mtp-model "$MT"

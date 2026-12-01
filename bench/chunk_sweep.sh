@@ -5,9 +5,9 @@
 # 1153.7 / 1192.6 s no-draft, 1206.4 / 1255.5 s mtp — MTP does not touch prefill much).
 # Decision rule (b) follow-up: prefill scales with 1/chunk if experts stream once per chunk.
 set -u
-cd "$(dirname "$0")/.."
-EXE="Z:/ai-models/rs-main/target/x86_64-pc-windows-msvc/release/rustingstrata.exe"
-MODEL="Z:/ai-models/gguf/qwen3.8-flash-next-gsq-rco/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf"
+cd "$(dirname "$0")/.." || exit 1
+EXE=${STRATA_STOCK_BIN:?set STRATA_STOCK_BIN to the upstream v1.3.4 executable}
+MODEL=${MODEL:-${STRATA_MODEL:?set MODEL or STRATA_MODEL to the base GGUF}}
 PORT=8206
 if netstat -ano 2>/dev/null | grep -q ":$PORT .*LISTENING"; then echo "PORT-BUSY $PORT"; exit 1; fi
 : > bench/chunk_sweep.jsonl

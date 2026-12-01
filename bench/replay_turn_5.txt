@@ -6,7 +6,7 @@ cuda shared memory: opt-in 101376 B per block, attn_decode_gqa*: 2112 B static, 
 cuda shared memory: opt-in 101376 B per block, attn_prefill_*: 0 B static, dynamic max 72704 B, carveout default
 cuda shared memory: opt-in 101376 B per block, gemvn_*: 0 B static, dynamic max 101376 B, carveout default
 calibration: C:\Users\<user>\AppData\Local\rusting_strata\strata-Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.json
-draft model socket: registered candidate Z:/ai-models/mtp-heads/dflash2-st/model-dflash-q8_0.gguf
+draft model socket: registered candidate <model-root>/mtp-heads/dflash2-st/model-dflash-q8_0.gguf
 DFlash2 block-diffusion drafter loaded: 5 layers (SWA=5, full=0), block_size=8, k=3, w=Q8_0, target_layers=[5, 15, 25, 35, 45]
 expert profile: C:\Users\<user>\AppData\Local\rusting_strata\profile-qwen4exp-48x512-1224.f32
 plan: weights+state+scratch 9056 MB (KV 1632 MB for 131072 tokens, prefill 1589 MB), expert slots 1455 MB, resident experts 1104/24576

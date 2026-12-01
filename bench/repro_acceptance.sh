@@ -4,11 +4,11 @@
 # Post-patch: this run must exceed 90% acceptance, else exit 1.
 # Usage: bash bench/repro_acceptance.sh
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 
-BIN=./target/x86_64-pc-windows-msvc/release/rustingstrata.exe
-MODEL="${MODEL:-Z:/ai-models/gguf/qwen3.8-flash-next-gsq-rco/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf}"
-DRAFT="${DRAFT:-Z:/ai-models/mtp-heads/dflash2-st/model-dflash-q8_0.gguf}"
+BIN=${STRATA_BIN:-./target/x86_64-pc-windows-msvc/release/rustingstrata.exe}
+MODEL=${MODEL:-${STRATA_MODEL:?set MODEL or STRATA_MODEL to the base GGUF}}
+DRAFT=${DRAFT:?set DRAFT to the DFlash2 GGUF}
 
 "$BIN" bench --gpu --backend cuda \
   --model "$MODEL" --draft-model "$DRAFT" \

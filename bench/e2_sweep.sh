@@ -2,24 +2,24 @@
 # E2: chat-mode draft-length sweep, fresh serve per cell (no prefix-cache reuse).
 # arms: nodraft | mtp1 | mtp2 | mtp3 | df1 | df2 | df3  x prompts 2k/8k/24k
 set -u
-cd "$(dirname "$0")/.."
-EXE=./target/x86_64-pc-windows-msvc/release/rustingstrata.exe
-MODEL="Z:/ai-models/gguf/qwen3.8-flash-next-gsq-rco/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf"
-MTP="Z:/ai-models/mtp-heads/mtp-Qwen3.8-Flash-Next-Q8_0.gguf"
-DF="Z:/ai-models/mtp-heads/dflash2-st/model-dflash-q8_0.gguf"
+cd "$(dirname "$0")/.." || exit 1
+EXE=${STRATA_BIN:-./target/x86_64-pc-windows-msvc/release/rustingstrata.exe}
+MODEL=${MODEL:-${STRATA_MODEL:?set MODEL or STRATA_MODEL to the base GGUF}}
+MTP=${MTP_MODEL:?set MTP_MODEL to the MTP GGUF}
+DF=${DRAFT:?set DRAFT to the DFlash2 GGUF}
 PORT=8203
 OUT=bench/e2_cells.jsonl
 : > "$OUT"
 for arm in nodraft mtp1 mtp2 mtp3 df1 df2 df3; do
   case $arm in
-    nodraft) ARMARGS="" ;;
-    mtp*) ARMARGS="--mtp-model $MTP --mtp ${arm#mtp}" ;;
-    df*)  ARMARGS="--draft-model $DF --mtp ${arm#df}" ;;
+    nodraft) ARMARGS=() ;;
+    mtp*) ARMARGS=(--mtp-model "$MTP" --mtp "${arm#mtp}") ;;
+    df*)  ARMARGS=(--draft-model "$DF" --mtp "${arm#df}") ;;
   esac
   for p in 2k 8k 24k; do
     echo "== cell $arm $p $(date +%T)"
     LOG="bench/e2_serve_${arm}_${p}.log"
-    "$EXE" serve --gpu --backend cuda --model "$MODEL" $ARMARGS \
+    "$EXE" serve --gpu --backend cuda --model "$MODEL" "${ARMARGS[@]}" \
       --addr 127.0.0.1:$PORT --ctx 65536 --chunk 4096 > "$LOG" 2>&1 &
     SPID=$!
     for i in $(seq 1 60); do

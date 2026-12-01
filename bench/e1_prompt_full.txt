@@ -1,4 +1,4 @@
-// ==== /z/ai-models/rs-v131wt/src/backend.rs
+// ==== <repo>/src/backend.rs
 //! Backend seam: device memory as `Buf` (an address plus whatever keeps the memory alive) and the kernel ops the
 //! model runs. Every op takes device addresses, so model code never sees backend types. `cuda` and `vulkan` implement it.
 
@@ -577,7 +577,7 @@ mod tests {
         assert_eq!(device_order::<char>(&[Some('A')], &[]), [None]);
     }
 }
-// ==== /z/ai-models/rs-v131wt/src/chat.rs
+// ==== <repo>/src/chat.rs
 //! Chat templates. Renders OpenAI-style messages and tools as llama.cpp's Jinja engine renders the model's
 //! `tokenizer.chat_template`, and parses tool calls out of a reply. Two template families are covered, picked by
 //! markers in the template text: Qwen3.6 (`<function=..>` XML calls) and Qwen3 2507 / Qwen3-Next (JSON calls).
@@ -1390,7 +1390,7 @@ mod flint_tests {
         assert_eq!(Template::Flint.parse_calls("plain", &[]), None);
     }
 }
-// ==== /z/ai-models/rs-v131wt/src/config.rs
+// ==== <repo>/src/config.rs
 //! Model hyperparameters read from GGUF metadata, plus the per-architecture table.
 
 use crate::gguf::Gguf;
@@ -1814,7 +1814,7 @@ impl ModelConfig {
     /// DeltaNet value head size (0 without DeltaNet layers).
     pub fn ssm_dv(&self) -> usize { self.ssm_d_inner / self.ssm_dt_rank.max(1) }
 }
-// ==== /z/ai-models/rs-v131wt/src/cpu_moe.rs
+// ==== <repo>/src/cpu_moe.rs
 //! Fast CPU routed-expert path: activations quantized to Q8_K blocks, integer dot products per weight type
 //! (ported from llama.cpp `ggml_vec_dot_*_q8_K_generic`, MIT License, ggml authors). Types without an integer
 //! kernel fall back to f32 dequantization.
@@ -3602,7 +3602,7 @@ mod tests {
         }
     }
 }
-// ==== /z/ai-models/rs-v131wt/src/cpu_worker.rs
+// ==== <repo>/src/cpu_worker.rs
 //! CPU side of the expert split, without per-layer stream syncs. For each MoE layer the GPU writes routing ids,
 //! weights, cache slots and (when some expert missed) the normed activation into host-mapped pinned memory, then
 //! raises the layer's request flag (on CUDA a layer with no miss raises only its skip flag). This worker spins on the
@@ -3819,7 +3819,7 @@ impl Drop for CpuWorker {
         if let Some(t) = self.thread.take() { let _ = t.join(); }
     }
 }
-// ==== /z/ai-models/rs-v131wt/src/cuda/mod.rs
+// ==== <repo>/src/cuda/mod.rs
 //! CUDA context, NVRTC compile with a cubin disk cache, and launch wrappers for `kernels.cu`.
 //! One stream (plus a side stream for `batch`), event tracking off: buffers are passed to kernels as raw device pointers.
 

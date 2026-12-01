@@ -1,4 +1,4 @@
-// ==== /z/ai-models/rs-v131wt/src/backend.rs
+// ==== <repo>/src/backend.rs
 //! Backend seam: device memory as `Buf` (an address plus whatever keeps the memory alive) and the kernel ops the
 //! model runs. Every op takes device addresses, so model code never sees backend types. `cuda` and `vulkan` implement it.
 

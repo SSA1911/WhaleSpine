@@ -9,8 +9,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 BIN=./target/x86_64-pc-windows-msvc/release/rustingstrata.exe
-MODEL="${MODEL:-Z:/ai-models/gguf/qwen3.8-flash-next-gsq-rco/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf}"
-DRAFT="${DRAFT:-Z:/ai-models/mtp-heads/dflash2-st/model-dflash-q8_0.gguf}"
+MODEL="${MODEL:-<model-root>/gguf/qwen3.8-flash-next-gsq-rco/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf}"
+DRAFT="${DRAFT:-<model-root>/mtp-heads/dflash2-st/model-dflash-q8_0.gguf}"
 
 "$BIN" bench --gpu --backend cuda \
   --model "$MODEL" --draft-model "$DRAFT" \

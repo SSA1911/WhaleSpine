@@ -10,10 +10,10 @@
 # prompts across arms. Kill threshold (pre-registered): DFlash2 must beat no-draft by
 # >=10% on BOTH turns in BOTH passes, with content_chars > 0, else the fork line closes.
 set -u
-cd "$(dirname "$0")/.."
-EXE=./target/x86_64-pc-windows-msvc/release/rustingstrata.exe
-MODEL="Z:/ai-models/gguf/qwen3.8-flash-next-gsq-rco/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf"
-DF="Z:/ai-models/mtp-heads/dflash2-st/model-dflash-q8_0.gguf"
+cd "$(dirname "$0")/.." || exit 1
+EXE=${STRATA_BIN:-./target/x86_64-pc-windows-msvc/release/rustingstrata.exe}
+MODEL=${MODEL:-${STRATA_MODEL:?set MODEL or STRATA_MODEL to the base GGUF}}
+DF=${DRAFT:?set DRAFT to the DFlash2 GGUF}
 PORT=8207
 if netstat -ano 2>/dev/null | grep -q ":$PORT .*LISTENING"; then echo "PORT-BUSY $PORT"; exit 1; fi
 : > bench/dflash_warm_cells.jsonl
@@ -25,12 +25,12 @@ kill_server() {
 
 for phase in nd1 df1 df2 nd2; do
   case $phase in
-    nd*) ARMARGS="" ;;
-    df*) ARMARGS="--draft-model $DF --mtp 1" ;;
+    nd*) ARMARGS=() ;;
+    df*) ARMARGS=(--draft-model "$DF" --mtp 1) ;;
   esac
   LOG="bench/dflash_warm_serve_$phase.log"; : > "$LOG"
   echo "== phase $phase server start $(date +%T)"
-  "$EXE" serve --gpu --backend cuda --model "$MODEL" $ARMARGS \
+  "$EXE" serve --gpu --backend cuda --model "$MODEL" "${ARMARGS[@]}" \
     --addr 127.0.0.1:$PORT --ctx 131072 --chunk 4096 --kv q8 > "$LOG" 2>&1 &
   # v3: --kv q8 added on ALL phases (v1/v2 burned on the same f16-KV plan — the DFlash2
   # drafter's full-context KV + head + scratch add ~4.2 GB and left 0 MB free at f16 KV).

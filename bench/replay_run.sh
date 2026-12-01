@@ -7,24 +7,25 @@
 #  (a) cache misses dominate turns 2+  (b) prefill >= 50% of turn time
 #  (c) decode-bound + disk >300MB/s    (d) MTP >= +8% both warm reps -> enable MTP
 set -u
-cd "$(dirname "$0")/.."
-EXE="Z:/ai-models/rs-main/target/x86_64-pc-windows-msvc/release/rustingstrata.exe"
-MODEL="Z:/ai-models/gguf/qwen3.8-flash-next-gsq-rco/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf"
-MTP="Z:/ai-models/mtp-heads/mtp-Qwen3.8-Flash-Next-Q8_0.gguf"
+cd "$(dirname "$0")/.." || exit 1
+EXE=${STRATA_STOCK_BIN:?set STRATA_STOCK_BIN to the upstream v1.3.4 executable}
+MODEL=${MODEL:-${STRATA_MODEL:?set MODEL or STRATA_MODEL to the base GGUF}}
+MTP=${MTP_MODEL:?set MTP_MODEL to the MTP GGUF}
 PORT=8205
 # guard: never start if the port is already bound (leftover server or a second run)
 if netstat -ano 2>/dev/null | grep -q ":$PORT .*LISTENING"; then echo "PORT-BUSY $PORT"; exit 1; fi
 : > bench/replay_cells.jsonl
 
-phase_server() { # $1=phase $2=armargs
-  local LOG="bench/replay_serve_$1.log"
+phase_server() { # $1=phase, remaining arguments go to serve
+  local phase=$1 LOG="bench/replay_serve_$1.log"
+  shift
   : > "$LOG"
-  "$EXE" serve --gpu --backend cuda --model "$MODEL" $2 \
+  "$EXE" serve --gpu --backend cuda --model "$MODEL" "$@" \
     --addr 127.0.0.1:$PORT --ctx 131072 --chunk 4096 > "$LOG" 2>&1 &
   for i in $(seq 1 90); do
     sleep 5; grep -q "listening" "$LOG" 2>/dev/null && return 0
   done
-  echo "SERVER-FAILED $1"; return 1
+  echo "SERVER-FAILED $phase"; return 1
 }
 kill_server() {
   powershell -NoProfile -Command "Get-Process rustingstrata -ErrorAction SilentlyContinue | Stop-Process -Force" 2>/dev/null
@@ -33,11 +34,11 @@ kill_server() {
 
 for phase in nd1 mtp1 mtp2 nd2; do
   case $phase in
-    nd*) ARMARGS="" ;;
-    mtp*) ARMARGS="--mtp-model $MTP --mtp 1" ;;
+    nd*) ARMARGS=() ;;
+    mtp*) ARMARGS=(--mtp-model "$MTP" --mtp 1) ;;
   esac
   echo "== phase $phase server start $(date +%T)"
-  if ! phase_server "$phase" "$ARMARGS"; then kill_server; continue; fi
+  if ! phase_server "$phase" "${ARMARGS[@]}"; then kill_server; continue; fi
   sleep 3
   python - "$phase" <<'PY'
 import sys, os, json, time, pathlib, urllib.request
